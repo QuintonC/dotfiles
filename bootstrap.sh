@@ -29,7 +29,13 @@ declare -a BOOTSTRAP_FILES=(
   .zshrc.d
 )
 
-rsync -avh ${BOOTSTRAP_FILES[@]} "${HOME}/"
+# .omp/AGENTS.md holds the rules for this repository, not for $HOME
+rsync -avh --exclude /.omp/AGENTS.md ${BOOTSTRAP_FILES[@]} "${HOME}/"
+
+# work-only files from the private layer: a separate, gitignored repository
+if [ -d private ]; then
+  rsync -avh --exclude .git --exclude /leak-terms.txt private/ "${HOME}/"
+fi
 
 if [ -f /etc/zsh/zshrc.default.inc.zsh ]; then
   # assume that this default file will load our .zshrc.d/* files
@@ -37,4 +43,20 @@ if [ -f /etc/zsh/zshrc.default.inc.zsh ]; then
 else
   # if this replaces an existing config, check $HOME/.zshrc.pre-oh-my-zsh
   rsync -avh .zshrc "${HOME}/.zshrc"
+fi
+
+# third-party skills install from their source instead of living in this repository
+if [ -x "${HOME}/.bun/bin/bunx" ]; then
+  "${HOME}/.bun/bin/bunx" skills@latest add emilkowalski/skills --global --yes --skill \
+    animation-vocabulary apple-design emil-design-eng find-animation-opportunities \
+    improve-animations review-animations
+fi
+
+# omp loads the agent-status plugin from this checkout, so edits here apply without a copy
+AGENT_STATUS_PLUGIN="$(pwd)/.omp/agent/plugins/agent-status"
+if command -v omp >/dev/null 2>&1; then
+  omp plugin link "${AGENT_STATUS_PLUGIN}"
+  omp plugin config set omp-agent-status textMode nerd
+else
+  echo "omp is not on PATH. Link the agent-status plugin later: omp plugin link ${AGENT_STATUS_PLUGIN}"
 fi

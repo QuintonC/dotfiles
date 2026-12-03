@@ -40,7 +40,9 @@ export PATH="/usr/local/opt/postgresql@15/bin:$PATH"
 eval "$(starship init zsh)"
 
 # eza
-alias ls="eza --color=auto --long --git xno-filesize --icons=always --no-time --no-user --no-permissions"
+if command -v eza >/dev/null 2>&1; then
+  alias ls="eza --color=auto --long --git --no-filesize --icons=always --no-time --no-user --no-permissions"
+fi
 
 # initialize git config
 touch "${HOME}/.gitconfig"

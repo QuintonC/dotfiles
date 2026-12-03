@@ -2,9 +2,9 @@
 #
 # Passed with `--config`, which sits above ~/.omp/agent/config.yml for one
 # process and is never persisted. Use it for work that is tool-heavy but not
-# reasoning-heavy, where the default Opus 5 / xhigh path is waste.
+# reasoning-heavy, where the default model is overkill.
 #
-#   devx omp --config ~/.omp/overlays/rollup.yml 'Prepare my geekbot standup'
+#   devx omp --config ~/.omp/overlays/rollup.yml 'Prepare my standup'
 #
 # Haiku 4.5 over a cheaper Gemini or GPT tier on purpose: these runs make many
 # sequential Tool Gateway calls (calendar, Slack, GitHub) and the output is
@@ -20,8 +20,6 @@ defaultThinkingLevel: medium
 advisor:
   enabled: false
 
-# Global plan.defaultOnStartup is true. Plan mode would run this on the `plan`
-# role (Opus 5 at max) before any work started.
 plan:
   defaultOnStartup: false
 

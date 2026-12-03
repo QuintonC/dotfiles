@@ -1,11 +1,11 @@
 ---
-name: geekbot
-description: Prepare a raw markdown Geekbot standup message by synthesizing daily notes, calendar, Slack, and GitHub activity, and log it to the weekly activity archive. Use when the user asks to prepare their standup, write a Geekbot update, or mentions "geekbot".
+name: standup
+description: Prepare a Markdown standup from daily notes, calendar events, Slack, and code review activity. Use when the user asks to prepare or revise a standup. Archive the final version only when the user confirms it.
 ---
 
-# Geekbot Standup
+# Standup
 
-Prepare a raw markdown message the user can paste into their Geekbot standup in Slack. This standup runs at the **end of the day** (4pm local).
+Prepare a Markdown standup for the end of the workday (4 p.m. local time).
 
 ## Context
 
@@ -32,9 +32,7 @@ The day-of-week number tells us what day today is (1=Mon through 5=Fri). Today's
 - Connect the Slack, calendar, GitHub, and people-directory integrations before searching. They may be off by default, and they can time out after a period of inactivity, so check rather than assume. Newly enabled tools sometimes take a moment to appear.
 - Run the `tuple-sync` skill first. Tuple pairing calls are ad-hoc, never on the calendar, and invisible to the daily note. `tuple transcription list --after {date} --before {date} --format json` returns `[]` when there were none.
 
-## Overarching goal
-
-Prepare a raw markdown message for the `{team_standup_name}` Geekbot standup in Slack:
+## Gather the context
 
 - Read today's daily note at `~/quintonc/engram/daily/{yyyy-mm-dd}.md` (e.g., `2026-04-17.md`) if it exists.
   - This is the running journal for the day — meetings prepped for, work noted, decisions made, and personal `// ` comments.
@@ -43,8 +41,7 @@ Prepare a raw markdown message for the `{team_standup_name}` Geekbot standup in 
   - Always cross-reference with calendar, Slack, and GitHub for the complete picture.
 - Look at the previous standup entry stored in `~/quintonc/activity/yyyy-ww/{previous_day_number}.md`.
   - **IMPORTANT**: On Monday, the previous standup file is in the **previous week's folder** (e.g., if today is week 13, look in the week 12 folder for `5.md`).
-  - If no files exist in the activity directory, fall back to Slack search to find previous interactions with the Geekbot application.
-  - If the user didn't respond the previous day, reference the last time they responded to the Geekbot survey.
+  - If the archive has no previous entry, find the user's most recent posted standup in Slack.
   - Check the previous standup's **"What will you do tomorrow?"** section to verify follow-through on planned work.
 - Use the calendar integration to get events for today and tomorrow.
   - Avoid referencing common events such as Lunch, Focus time, or anything marked Personal. Focus on project meetings and one-on-ones.
@@ -166,13 +163,11 @@ Because there is no search, build the candidate list from Slack: the PRs the use
 
 ## Wrapping up the response
 
-**Do not** submit the message. Structure the response according to the three Geekbot prompts:
+Do not post the standup. Use these three headings:
 
 1. What did you do today?
 2. What will you do tomorrow?
 3. Anything blocking your progress?
-
-**Always provide the final standup in a markdown code block** using the three headers above.
 
 ### Section guidance
 
@@ -210,9 +205,11 @@ Because there is no search, build the candidate list from Slack: the PRs the use
 -
 ```
 
-## Final output format
+## Final output and clipboard
 
-**CRITICAL**: Always provide the final standup message in a raw markdown code block using triple backticks (```md). This ensures the user can copy and paste directly into Geekbot without formatting issues.
+When all three sections are ready, copy the full Markdown to the clipboard before replying. On macOS, use `/usr/bin/pbcopy <<'STANDUP_MARKDOWN'` with a quoted delimiter that does not appear on its own line in the standup. Copy the headings, bullets, links, and line breaks. Leave out code fences and commentary.
+
+Show the same Markdown in one fenced `md` block. If copying fails or `pbcopy` is unavailable, still show the full block and say it was not copied. Do not change the clipboard for questions or partial drafts.
 
 ## Side effects
 
@@ -230,8 +227,7 @@ These reports also build context for impact reviews. Create a new folder for the
 
 ## Iterations and corrections
 
-- If the user requests changes, maintain the same raw markdown code block format for all iterations.
-- Provide each revised version in a new markdown code block.
+- Copy and show each complete revision using the final output format above.
 - **Keep a running list of every item the user asked to drop, and never reintroduce one.** A later revision that restores dropped content is the most irritating failure mode of this skill. Re-read the drop list before emitting each new version.
 - "Drop it" means delete the item. It does not mean reword it, shorten it, or move it elsewhere.
 - When the user asks to move an item to another section, move it. Do not leave a copy behind, and do not decide it fits better where it was.

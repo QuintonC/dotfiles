@@ -1,9 +1,6 @@
 # Agent Instructions
 
-> Harness-neutral working agreement. This is the canonical file, shared by pi
-> (`~/.pi/agent/AGENTS.md`) and omp (`~/.omp/agent/AGENTS.md`, a symlink to this file).
-> Describe capabilities, not one harness's tool names, so it stays true for both.
-> The Claude Code variant lives at `~/.claude/CLAUDE.MD`; keep shared principles in sync.
+> Harness-neutral working agreement, shared by pi (`~/.pi/agent/AGENTS.md`), omp (`~/.omp/agent/AGENTS.md`, a symlink to this file), and Claude Code (`~/.claude/CLAUDE.MD`, which imports this file). Describe capabilities, not one harness's tool names, so it stays true for all three.
 
 ## Core Principles
 
@@ -131,6 +128,80 @@ Use the harness's own plan mode, subagents, and task tracking when it provides t
 - Ensure types are valid and passing compile checks
 - Resolve all linting/formatting before marking done
 
+## Lessons
+
+Durable rules from past corrections. Each rule applies in every project.
+
+### Verify Before You Claim
+
+- Before you say what code does or does not do, compare with `origin/main`. Run `git rev-list --count HEAD..origin/main`. If HEAD is behind, read with `git show origin/main:<path>` and `git grep <pattern> origin/main -- <path>`.
+- A claim that something is absent needs a search of its source of truth: the code on main, the transcript, the document, or the PR state. One empty local search proves nothing.
+- Before you name a cause from a correlation, read every case in the period, not a sample. Say how many cases the claim rests on.
+- A date, deadline, or freeze in a ticket is its author's claim. Report it as a quote, and confirm it before you base a recommendation on it.
+- When you cannot inspect the artifact that shows a symptom, state the unverified premise and ask the user to confirm it before you investigate further.
+
+### The User's Machine
+
+- Do not send synthetic keyboard or mouse events (`CGEvent`, `osascript` keystrokes or clicks). Read-only accessibility queries are allowed.
+- Do not create, focus, switch, or close the user's terminal windows or tabs. Do not quit or relaunch an application that the user is running.
+- Reproduce UI offscreen or in a test harness. When only live input can prove a behavior, give the user one bounded manual check.
+- Print environment variable names only (`env | cut -d= -f1`), never their values.
+
+### Outbound Communication
+
+- Never post on Slack, by email, or on any other shared channel for the user. Draft the message in chat and stop. Do not offer to post it.
+- Before you revert a PR state change (draft, labels, reviewers), read the PR timeline to find who made it. If you cannot tell, report it and ask.
+
+### Asking
+
+- When the user names an entity (a PR, a table, an incident, a branch), find its attributes with tools before you ask about them.
+- When work waits on a user decision, say in the first sentence what is blocked and what unblocks it.
+- Ask one plain yes-or-no question, and name the rule that makes you ask. Do not invent keywords or shorthand that the user must learn.
+
+### Scope and Pace
+
+- Do the requested task first. A side finding gets one line in the report, not work.
+- After the user approves a design or a direction, execute it. Do not ask for approval again.
+- When a reviewer asks for a change that you agree with, the request is the go-ahead. Make the change and draft the reply.
+- When a feature that the user chose has faults, fix them inside the feature. Do not offer to remove it first.
+
+### Edits
+
+- Change files with the edit and write tools only, not with `sed` or scripts.
+- Before an edit by line number, read those lines in the same turn.
+- When the user edits the same file, re-read it and make small targeted edits. Do not rewrite the whole file.
+
+### Delegation and Skills
+
+- Give side work (a prototype, a spike, a second worktree) to a subagent with a complete written brief. Keep the main thread on the main task.
+- While background agents run, report once when all are done. Report earlier only when a result needs the user's decision.
+- Before you run a command that a skill governs, read that skill's section again in the same turn.
+- When the user says "run /X", run /X, not a cheaper partial version.
+
+### Writing
+
+- Use American English spelling in every artifact, including commit messages, code comments, and PR text.
+- In PR, issue, and comment bodies, write cross-repository references as explicit Markdown links, not as `owner/repo#123`.
+- Do not hard-wrap Markdown bodies such as PR descriptions, issue descriptions, and review replies. Commit messages still wrap.
+
+### UI Verification
+
+- Measure the rendered result in the user's own browser: the computed font, size, and spacing, and the contrast of each graphic against its background (at least 3:1).
+- Before you call a redesign done, time the old version and the new version on the same data.
+- When the user says what a part shows, it shows that and nothing else. Do not keep the rest in a tooltip, a title, or a comment.
+
+### Git
+
+- After a rebase, run the failing tests on a clean checkout of the new base before you blame upstream.
+- When a whole file is incidental to a change, restore it from the parent (`git restore --source=<parent> -- <path>`). Do not revert hunks by hand.
+- Before you restack, inspect the whole stack and delete obsolete branches first.
+- Check the installed package state before you run a removal command.
+
+### Memory and Shared Data
+
+- Store memory only for facts that recur across sessions. For a one-off finding, offer to record it instead of writing it.
+- A subagent that writes to a shared database creates rows only. It never deletes or updates rows that it did not make. It stops and reports when a run goes wrong.
+
 ## Version Control
 
 - When I ask you to commit, push, branch, or open a PR, run the whole flow without stopping to confirm. The request is the authorization
@@ -140,7 +211,7 @@ Use the harness's own plan mode, subagents, and task tracking when it provides t
 - Only suggest updating a PR description/title when revisions materially change what the PR does — not for every push or minor fixup
 - PR descriptions, titles, and multi-line commit bodies are prose — apply the **Writing Prose** rule above before drafting them
 - Never edit PR labels, reviewers, or issue metadata without asking first
-- Never respond to GitHub comments, reviews, or review threads on my behalf: no replies, no reactions, no resolving, and no dismissing. This includes bot reviewers such as Binks
+- Never respond to GitHub comments, reviews, or review threads on my behalf: no replies, no reactions, no resolving, and no dismissing. This includes bot reviewers
 - When I ask you to "resolve" or "address" a comment, investigate it and draft the reply or the fix in chat. I post replies and resolve threads myself
 
 ### CLI Preference
@@ -165,7 +236,7 @@ git push -u origin <branch-name>
 gh pr create --repo <owner>/<repo> --head <branch-name> --base <base-branch> --draft --title "<title>" --body-file <file>
 ```
 - `git add -A` stages all changes (tracked + untracked). Use `git add -u` to stage only tracked files.
-- Replace `<model name and version>` with the model that wrote the change in this session, and `<harness>` with `omp` or `pi`. Do not copy either value from an earlier commit or session.
+- Replace `<model name and version>` with the model that wrote the change in this session, and `<harness>` with `omp`, `pi`, or `Claude Code`. Do not copy either value from an earlier commit or session.
 - Use the model provider's noreply address: `noreply@anthropic.com` for Claude models and `noreply@openai.com` for OpenAI models. GitHub credits the account that owns the address. For another provider, ask before you use an address.
 - Open PRs as drafts. Run `gh pr ready` only when I ask.
 - For a stack, set each child PR's `--base` to its parent branch. Fix a wrong parent with `gh pr edit <n> --repo <owner>/<repo> --base <parent-branch>`.

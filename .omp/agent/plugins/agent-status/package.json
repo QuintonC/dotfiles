@@ -1,0 +1,50 @@
+{
+  "name": "omp-agent-status",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Configurable terminal tab status and attention notifications for OMP",
+  "scripts": {
+    "test": "bun test"
+  },
+  "omp": {
+    "name": "Agent Status",
+    "description": "Shows agent state in terminal tabs and sends configurable attention notifications.",
+    "extensions": [
+      "./index.ts"
+    ],
+    "settings": {
+      "textMode": {
+        "type": "enum",
+        "values": ["custom", "nerd", "emoji", "none"],
+        "default": "emoji",
+        "description": "Tab status symbols. None keeps the title but removes the status mark."
+      },
+      "customWorking": {
+        "type": "string",
+        "default": "~",
+        "description": "Custom mark while the agent is working."
+      },
+      "customActionRequired": {
+        "type": "string",
+        "default": "?",
+        "description": "Custom mark when the agent needs an answer or approval."
+      },
+      "customFinished": {
+        "type": "string",
+        "default": "+",
+        "description": "Custom mark when the agent finishes successfully."
+      },
+      "customError": {
+        "type": "string",
+        "default": "x",
+        "description": "Custom mark when the agent stops with an error."
+      },
+      "notifyOnApproval": {
+        "type": "boolean",
+        "default": true,
+        "description": "Notify when a tool needs approval. Ask, completion, and error notifications use OMP's native settings."
+      }
+    }
+  }
+}

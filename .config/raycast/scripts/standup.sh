@@ -2,14 +2,14 @@
 
 # Required parameters:
 # @raycast.schemaVersion 1
-# @raycast.title Geekbot Standup
+# @raycast.title Standup
 # @raycast.mode silent
 
 # Optional parameters:
 # @raycast.icon 🤖
 
 # Documentation:
-# @raycast.description Open Ghostty and run devx omp, triggering the geekbot skill
+# @raycast.description Prepare a standup in Ghostty and copy the complete Markdown to the clipboard
 # @raycast.author quinton
 # @raycast.authorURL https://raycast.com/quinton
 
@@ -20,7 +20,7 @@ tell application "Ghostty"
     tell application "System Events"
         keystroke "t" using command down
         delay 0.2
-        keystroke "cd ~/quintonc/activity && devx claude --dangerously-skip-permissions 'Prepare my geekbot standup'"
+        keystroke "cd ~/quintonc/activity && devx claude --dangerously-skip-permissions \"Read $HOME/.agents/skills/standup/SKILL.md and prepare my standup.\""
         delay 0.1
         key code 36
     end tell

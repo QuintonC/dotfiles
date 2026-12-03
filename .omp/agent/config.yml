@@ -1,0 +1,99 @@
+setupVersion: 1
+startup:
+  setupWizard: false
+  checkUpdate: false
+theme:
+  dark: dark
+  light: light
+display:
+  cacheMissMarker: true
+  showTokenUsage: true
+defaultThinkingLevel: xhigh
+hideThinkingBlock: false
+advisor:
+  enabled: true
+  syncBacklog: "3"
+  immuneTurns: 1
+modelRoles:
+  task: openai/gpt-6.2-sol:high
+  smol: fireworks/deepseek-v4-flash:high
+  tiny: google/gemini-flash-lite-latest:auto
+  plan: anthropic/claude-opus-5-5:max
+  designer: anthropic/claude-fable-5-2:xhigh
+  vision: anthropic/claude-fable-5-2:high
+  advisor: fireworks/glm-5.3-fast:max
+  commit: anthropic/claude-haiku-5-5:medium
+  slow: anthropic/claude-opus-5-5:max
+  web: web/perplexity
+  default: openai/gpt-6.2-sol:high
+skills:
+  customDirectories:
+    - ~/.pi/agent/skills
+terminal:
+  showProgress: true
+tui:
+  tight: true
+  titleState: true
+github:
+  enabled: true
+plan:
+  defaultOnStartup: false
+  enabled: true
+  autosave: true
+  autosaveDir: ~/.omp/plans/
+statusLine:
+  preset: compact
+memory:
+  backend: mnemopi
+autolearn:
+  enabled: true
+symbolPreset: nerd
+spelling:
+  autocomplete: "off"
+  typoDetection: false
+dev:
+  autoqaConsent: granted
+git:
+  enabled: false
+snapcompact:
+  toolResults: true
+textVerbosity: low
+retry:
+  fallbackChains:
+    web:
+      - web/parallel
+      - google-gemini-cli/gemini-2.5-flash
+      - google-antigravity/gemini-2.5-flash
+      - google/gemini-2.5-flash
+      - anthropic/claude-haiku-4-5
+      - openai-codex/gpt-6-luna
+      - openai-codex/gpt-5.6-luna
+      - openai-codex/gpt-5.6-sol
+      - openai/gpt-6-luna
+      - openai/gpt-5.6-luna
+      - xai/grok-4.5
+      - xai-oauth/grok-4.5
+      - web/zai
+      - web/exa
+      - web/tinyfish
+      - web/jina
+      - web/kagi
+      - web/tavily
+      - web/firecrawl
+      - web/brave
+      - web/kimi
+      - web/synthetic
+      - web/ollama
+      - web/searxng
+      - web/startpage
+      - web/duckduckgo
+      - web/ecosia
+      - web/google
+      - web/mojeek
+      - web/public
+task:
+  isolation:
+    enabled: false
+worktree:
+  clone: false
+  cleanSource: false
